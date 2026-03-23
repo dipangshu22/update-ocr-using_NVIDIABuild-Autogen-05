@@ -1,9 +1,4 @@
-"""
-Nemotron OCR Backend
---------------------
-Matches the exact response format your React Native app expects:
-  { success, text, avg_confidence, mode, error }
-"""
+
 
 from flask import Flask, request, jsonify
 import os, uuid, base64, traceback
@@ -44,7 +39,7 @@ def ocr():
 
         _active_key = api_key
 
-        # ── File validation ───────────────────────────────────────────────────
+       
         file = request.files.get("image")
         if not file:
             return jsonify({"success": False, "error": "No image uploaded"}), 400
@@ -69,7 +64,6 @@ def ocr():
 
         print(f"\n📥 Received: {filename!r} ({len(image_bytes)/1024:.1f} KB)")
 
-        # ── Size check ────────────────────────────────────────────────────────
         b64 = base64.b64encode(image_bytes).decode("utf-8")
         if len(b64) >= MAX_B64_SIZE:
             return jsonify({"success": False,
@@ -77,7 +71,7 @@ def ocr():
 
         media_type = "image/jpeg" if ext in ("jpg", "jpeg") else "image/png"
 
-        # ── Call Nemotron ─────────────────────────────────────────────────────
+   
         payload = {
             "input": [{"type": "image_url", "url": f"data:{media_type};base64,{b64}"}]
         }
@@ -90,7 +84,6 @@ def ocr():
         resp.raise_for_status()
         raw = resp.json()
 
-        # ── Parse ─────────────────────────────────────────────────────────────
         detections  = raw["data"][0]["text_detections"]
         lines, confidences = [], []
 
